@@ -1,0 +1,20 @@
+﻿# Node
+node_modules/
+# Env
+.env
+# Android / iOS / build
+android/build/
+android/.gradle/
+ios/Pods/
+build/
+.gradle/
+# Misc
+.DS_Store
+*.log
+yarn-error.log
+# Expo
+.expo/
+# Editor
+.vscode/
+.idea/
+*.swp
