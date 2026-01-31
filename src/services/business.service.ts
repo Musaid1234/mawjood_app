@@ -66,6 +66,7 @@ export interface Business {
   crNumber?: string;
   crVerified?: boolean; 
   isFavourite?: boolean;
+  promotedUntil?: string | null;
   createdAt?: string;
   updatedAt?: string;
   category: {
@@ -289,6 +290,36 @@ export const businessService = {
       throw new Error(response.data.message || 'Failed to fetch businesses');
     } catch (error) {
       console.error('Error fetching my businesses:', error);
+      throw error;
+    }
+  },
+
+  async getBusinessById(id: string): Promise<Business> {
+    try {
+      const response = await axiosInstance.get(`/api/businesses/${id}`);
+      if (response.data.success) {
+        return response.data.data;
+      }
+      throw new Error(response.data.message || 'Failed to fetch business');
+    } catch (error) {
+      console.error('Error fetching business:', error);
+      throw error;
+    }
+  },
+
+  async updateBusiness(id: string, formData: FormData): Promise<Business> {
+    try {
+      const response = await axiosInstance.put(`/api/businesses/${id}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      if (response.data.success) {
+        return response.data.data;
+      }
+      throw new Error(response.data.message || 'Failed to update business');
+    } catch (error) {
+      console.error('Error updating business:', error);
       throw error;
     }
   },

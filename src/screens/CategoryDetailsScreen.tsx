@@ -425,6 +425,11 @@ const CategoryDetailsScreen = () => {
           }
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
+          removeClippedSubviews={true}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          updateCellsBatchingPeriod={50}
           ListFooterComponent={
             businessesLoading && currentPage > 1 ? (
               <View className="py-4">

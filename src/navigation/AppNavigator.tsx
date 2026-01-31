@@ -34,6 +34,8 @@ import AdminTransactionScreen from '../screens/AdminTransactionScreen';
 import AdminSubscriptionScreen from '../screens/AdminSubscriptionScreen';
 import AdminAdvertisementScreen from '../screens/AdminAdvertisementScreen';
 import AdminEnquiriesScreen from '../screens/AdminEnquiriesScreen';
+import AddBusinessScreen from '../screens/AddBusinessScreen';
+import EditBusinessScreen from '../screens/EditBusinessScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -80,6 +82,8 @@ const AppNavigator = () => {
         <Stack.Screen name="AdminSubscriptions" component={AdminSubscriptionScreen} />
         <Stack.Screen name="AdminAdvertisements" component={AdminAdvertisementScreen} />
         <Stack.Screen name="AdminEnquiries" component={AdminEnquiriesScreen} />
+        <Stack.Screen name="AddBusiness" component={AddBusinessScreen} />
+        <Stack.Screen name="EditBusiness" component={EditBusinessScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

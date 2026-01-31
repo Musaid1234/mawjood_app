@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
 import { Text } from '../common/Text';
 import { Category } from '../../services/category.service';
@@ -9,16 +9,20 @@ interface CategoryCardProps {
   variant?: 'horizontal' | 'grid' | 'small-icon' | 'compact-grid';
 }
 
-export const CategoryCard = ({ 
+const CategoryCardComponent = ({ 
   category, 
   onPress,
   variant = 'horizontal' 
 }: CategoryCardProps) => {
+  const handlePress = useCallback(() => {
+    onPress(category);
+  }, [category, onPress]);
+
   // Compact grid variant - 4 columns like Justdial image
   if (variant === 'compact-grid') {
     return (
       <TouchableOpacity
-        onPress={() => onPress(category)}
+        onPress={handlePress}
         className="items-center"
         style={{ 
           width: '23%',  // 4 items per row (100% / 4 = 25%, but with spacing we use 23%)
@@ -51,7 +55,7 @@ export const CategoryCard = ({
   if (variant === 'small-icon') {
     return (
       <TouchableOpacity
-        onPress={() => onPress(category)}
+        onPress={handlePress}
         className="items-center mx-2"
         style={{ width: 70 }}
       >
@@ -80,7 +84,7 @@ export const CategoryCard = ({
   if (variant === 'grid') {
     return (
       <TouchableOpacity
-        onPress={() => onPress(category)}
+        onPress={handlePress}
         className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100"
         style={{ 
           width: '31%',  // Smaller width for 3 per row
@@ -139,3 +143,5 @@ export const CategoryCard = ({
     </TouchableOpacity>
   );
 };
+
+export const CategoryCard = React.memo(CategoryCardComponent);

@@ -42,6 +42,8 @@ export type RootStackParamList = {
   AdminSubscriptions: undefined;
   AdminAdvertisements: undefined;
   AdminEnquiries: undefined;
+  AddBusiness: undefined;
+  EditBusiness: { businessId: string };
   Auth: undefined;
 };
 

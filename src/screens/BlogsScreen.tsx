@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { View, ScrollView, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useState, useMemo, useCallback } from 'react';
+import { View, FlatList, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Text } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useQuery } from '@tanstack/react-query';
@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 
-const BlogsScreen = () => {
+const BlogsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -45,18 +45,18 @@ const BlogsScreen = () => {
     );
   }, [allBlogs, searchQuery]);
 
-  const handleBlogPress = (blog: Blog) => {
+  const handleBlogPress = useCallback((blog: Blog) => {
     navigation.navigate('BlogDetails', {
       blogId: blog.id,
       blogSlug: blog.slug,
     });
-  };
+  }, [navigation]);
 
-  const handleShowMore = () => {
+  const handleShowMore = useCallback(() => {
     if (data && currentPage < data.pagination.totalPages) {
       setCurrentPage((prev) => prev + 1);
     }
-  };
+  }, [data, currentPage]);
 
   const hasMore = data ? currentPage < data.pagination.totalPages : false;
   const total = data?.pagination.total || 0;
@@ -105,42 +105,47 @@ const BlogsScreen = () => {
 
       {/* Blogs List */}
       {filteredBlogs.length > 0 ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        >
-          <View className="py-4 px-4">
-            {filteredBlogs.map((blog) => (
-              <View key={blog.id} className="mb-4" style={{ width: '100%' }}>
-                <BlogCard
-                  blog={blog}
-                  onPress={handleBlogPress}
-                  width='100%'
-                />
-              </View>
-            ))}
-          </View>
-
-          {/* Show More Button */}
-          {hasMore && !searchQuery && (
-            <View className="items-center mt-6 mb-4">
-              <TouchableOpacity
-                onPress={handleShowMore}
-                disabled={isLoading}
-                className="bg-primary px-6 py-3 rounded-xl flex-row items-center"
-              >
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <>
-                    <Text className="text-white font-semibold mr-2">Show More</Text>
-                    <Icon name="chevron-down" size={20} color="#ffffff" />
-                  </>
-                )}
-              </TouchableOpacity>
+        <FlatList
+          data={filteredBlogs}
+          renderItem={({ item }) => (
+            <View className="mb-4 px-4" style={{ width: '100%' }}>
+              <BlogCard
+                blog={item}
+                onPress={handleBlogPress}
+                width='100%'
+              />
             </View>
           )}
-        </ScrollView>
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingVertical: 16, paddingBottom: 20 }}
+          showsVerticalScrollIndicator={false}
+          onEndReached={!searchQuery ? handleShowMore : undefined}
+          onEndReachedThreshold={0.5}
+          removeClippedSubviews={true}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          ListFooterComponent={
+            hasMore && !searchQuery ? (
+              <View className="items-center mt-2 mb-4">
+                <TouchableOpacity
+                  onPress={handleShowMore}
+                  disabled={isLoading}
+                  className="bg-primary px-6 py-3 rounded-xl flex-row items-center"
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <>
+                      <Text className="text-white font-semibold mr-2">Show More</Text>
+                      <Icon name="chevron-down" size={20} color="#ffffff" />
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            ) : null
+          }
+        />
       ) : (
         <View className="flex-1 items-center justify-center px-4">
           <Icon name="book-open-outline" size={64} color="#999999" />

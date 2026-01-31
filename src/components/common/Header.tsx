@@ -165,13 +165,16 @@ export const Header: React.FC<HeaderProps> = ({
           {showCitySelector && (
             <TouchableOpacity
               onPress={onCityPress}
-              className="flex-row items-center mt-3"
+              className="flex-row items-center justify-between mt-3 bg-gray-50 border border-gray-300 rounded-lg px-4 py-3"
+              activeOpacity={0.7}
             >
-              <Icon name="map-marker" size={16} color="#666666" />
-              <Text className="text-gray-700 text-sm font-medium ml-1">
-                {selectedCity || 'Select City'}
-              </Text>
-              <Icon name="chevron-down" size={16} color="#666666" />
+              <View className="flex-row items-center flex-1">
+                <Icon name="map-marker" size={20} color="#1c4233" />
+                <Text className="text-gray-800 text-base font-semibold ml-2">
+                  {selectedCity || 'Select City'}
+                </Text>
+              </View>
+              <Icon name="chevron-down" size={20} color="#1c4233" />
             </TouchableOpacity>
           )}
         </View>

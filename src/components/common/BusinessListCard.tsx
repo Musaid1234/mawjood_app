@@ -87,6 +87,9 @@ export const BusinessListCard: React.FC<BusinessListCardProps> = ({
   const ratingValue = business.averageRating > 0 ? business.averageRating.toFixed(1) : '5.0';
   const reviewText = `${business.totalReviews || 0} reviews`;
   const location = business.address || business.city?.name || 'Location not available';
+  
+  // Check if business is sponsored (has active promotion)
+  const isSponsored = business.promotedUntil && new Date(business.promotedUntil) > new Date();
 
   return (
     <TouchableOpacity
@@ -105,8 +108,17 @@ export const BusinessListCard: React.FC<BusinessListCardProps> = ({
               resizeMode="cover"
             />
 
+            {/* Sponsored Badge */}
+            {isSponsored && (
+              <View className="absolute top-3 left-3 bg-orange-500 px-2.5 py-1 rounded-full flex-row items-center z-10">
+                <Icon name="star" size={12} color="#ffffff" />
+                <Text className="text-white text-xs font-semibold ml-1">Sponsored</Text>
+              </View>
+            )}
+
+            {/* Verified Badge - Show below Sponsored if both exist */}
             {business.isVerified && (
-              <View className="absolute top-3 left-3 bg-primary px-2.5 py-1 rounded-full flex-row items-center">
+              <View className={`absolute ${isSponsored ? 'top-12' : 'top-3'} left-3 bg-primary px-2.5 py-1 rounded-full flex-row items-center z-10`}>
                 <Icon name="check-decagram" size={12} color="#ffffff" />
                 <Text className="text-white text-xs font-semibold ml-1">Verified</Text>
               </View>

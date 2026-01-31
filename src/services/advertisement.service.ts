@@ -144,4 +144,33 @@ export const advertisementService = {
       return handleError(error);
     }
   },
+
+  async getDisplayAdvertisement(params: {
+    locationId?: string | null;
+    locationType?: 'city' | 'region' | 'country';
+    adType: 'HOMEPAGE' | 'HERO_STRIP' | 'BUSINESS_LISTING' | 'BLOG_LISTING' | 'CATEGORY' | 'TOP' | 'FOOTER';
+  }): Promise<Advertisement | null> {
+    try {
+      const queryParams: string[] = [];
+      if (params.locationId) queryParams.push(`locationId=${encodeURIComponent(params.locationId)}`);
+      if (params.locationType) queryParams.push(`locationType=${encodeURIComponent(params.locationType)}`);
+      if (params.adType) queryParams.push(`adType=${encodeURIComponent(params.adType)}`);
+
+      const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+      const url = `${API_ENDPOINTS.ADVERTISEMENTS.DISPLAY}${queryString}`;
+      
+      const response = await axiosInstance.get<ApiResponse<Advertisement | null>>(url);
+      
+      // Map image to imageUrl for backward compatibility
+      if (response.data.data && response.data.data.image && !response.data.data.imageUrl) {
+        response.data.data.imageUrl = response.data.data.image;
+      }
+      
+      return response.data.data;
+    } catch (error) {
+      // Return null instead of throwing for display ads (they're optional)
+      console.error('Error fetching display advertisement:', error);
+      return null;
+    }
+  },
 };

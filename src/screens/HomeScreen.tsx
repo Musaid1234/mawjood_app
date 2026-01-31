@@ -190,7 +190,7 @@ const HomeScreen = () => {
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
             onSearchSubmit={handleSearch}
-            searchPlaceholder="Search for services, businesses..."
+            searchPlaceholder="Search services or businesses near you"
             showCitySelector
             selectedCity={selectedLocation?.name || selectedCity?.name}
             onCityPress={() => setShowCitySelector(true)}
@@ -233,7 +233,7 @@ const HomeScreen = () => {
               searchQuery={searchQuery}
               onSearchChange={handleSearchChange}
               onSearchSubmit={handleSearch}
-              searchPlaceholder="Search for services, businesses..."
+              searchPlaceholder="Search services or businesses near you"
               showCitySelector
               selectedCity={selectedLocation?.name || selectedCity?.name}
               onCityPress={() => setShowCitySelector(true)}

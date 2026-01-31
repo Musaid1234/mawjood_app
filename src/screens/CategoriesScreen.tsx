@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { View, ScrollView, FlatList, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import React, { useState, useMemo, useCallback } from 'react';
+import { View, FlatList, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -54,18 +54,18 @@ const CategoriesScreen = () => {
   // Use categories directly from API (no client-side filtering needed)
   const filteredCategories = allCategories;
 
-  const handleCategoryPress = (category: Category) => {
+  const handleCategoryPress = useCallback((category: Category) => {
     navigation.navigate('CategoryDetails', {
       categoryId: category.id,
       categorySlug: category.slug,
     });
-  };
+  }, [navigation]);
 
-  const handleShowMore = () => {
+  const handleShowMore = useCallback(() => {
     if (data && currentPage < data.pagination.totalPages) {
       setCurrentPage((prev) => prev + 1);
     }
-  };
+  }, [data, currentPage]);
 
   const hasMore = data ? currentPage < data.pagination.totalPages : false;
   const total = data?.pagination.total || 0;
@@ -124,41 +124,47 @@ const CategoriesScreen = () => {
 
       {/* Categories Grid */}
       {filteredCategories.length > 0 ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        >
-          <View className="flex-row flex-wrap justify-between px-3 py-4">
-            {filteredCategories.map((category) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                onPress={handleCategoryPress}
-                variant="compact-grid"
-              />
-            ))}
-          </View>
-
-          {/* Show More Button */}
-          {hasMore && (
-            <View className="items-center mt-4 mb-4 px-3">
-              <TouchableOpacity
-                onPress={handleShowMore}
-                disabled={isLoading}
-                className="bg-primary-500 px-6 py-3 rounded-xl flex-row items-center"
-              >
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
-                ) : (
-                  <>
-                    <Text className="text-white font-semibold mr-2">Show More</Text>
-                    <Icon name="chevron-down" size={20} color="#ffffff" />
-                  </>
-                )}
-              </TouchableOpacity>
-            </View>
+        <FlatList
+          data={filteredCategories}
+          renderItem={({ item }) => (
+            <CategoryCard
+              category={item}
+              onPress={handleCategoryPress}
+              variant="compact-grid"
+            />
           )}
-        </ScrollView>
+          keyExtractor={(item) => item.id}
+          numColumns={4}
+          contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 16, paddingBottom: 20 }}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          showsVerticalScrollIndicator={false}
+          onEndReached={handleShowMore}
+          onEndReachedThreshold={0.5}
+          removeClippedSubviews={true}
+          initialNumToRender={16}
+          maxToRenderPerBatch={16}
+          windowSize={10}
+          ListFooterComponent={
+            hasMore ? (
+              <View className="items-center mt-4 mb-4">
+                <TouchableOpacity
+                  onPress={handleShowMore}
+                  disabled={isLoading}
+                  className="bg-primary-500 px-6 py-3 rounded-xl flex-row items-center"
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#ffffff" />
+                  ) : (
+                    <>
+                      <Text className="text-white font-semibold mr-2">Show More</Text>
+                      <Icon name="chevron-down" size={20} color="#ffffff" />
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            ) : null
+          }
+        />
       ) : (
         <View className="flex-1 items-center justify-center px-4">
           <Icon name="folder-search-outline" size={64} color="#999999" />

@@ -63,15 +63,13 @@ const MyListingScreen = () => {
   };
 
   const handleEdit = (businessId: string) => {
-    // Navigate to edit screen - you'll need to add this route
-    // navigation.navigate('EditListing', { businessId });
-    Alert.alert('Edit Listing', 'Edit functionality will be implemented soon');
+    // @ts-ignore - navigation type will be updated
+    navigation.navigate('EditBusiness', { businessId });
   };
 
   const handleAddListing = () => {
-    // Navigate to add listing screen - you'll need to add this route
-    // navigation.navigate('AddListing');
-    Alert.alert('Add Listing', 'Add listing functionality will be implemented soon');
+    // @ts-ignore - navigation type will be updated
+    navigation.navigate('AddBusiness');
   };
 
   // Loading state

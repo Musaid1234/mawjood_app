@@ -9,6 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { serviceService, BusinessWithServices } from '../services/service.service';
 import { ServiceCard } from '../components/dashboard/ServiceCard';
 import { ServiceSkeleton } from '../components/skeletons/ServiceSkeleton';
+import AddServiceModal from '../components/services/AddServiceModal';
 import Toast from 'react-native-toast-message';
 
 const ServicesScreen = () => {
@@ -16,6 +17,8 @@ const ServicesScreen = () => {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>('');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingService, setEditingService] = useState<any>(null);
 
   const {
     data: businesses,
@@ -81,11 +84,19 @@ const ServicesScreen = () => {
   );
 
   const handleAddService = useCallback(() => {
-    Alert.alert('Add Service', 'Add service functionality will be implemented soon');
+    setEditingService(null);
+    setShowAddModal(true);
   }, []);
 
   const handleEditService = useCallback((service: any) => {
-    Alert.alert('Edit Service', 'Edit service functionality will be implemented soon');
+    const business = businesses?.find(b => b.services.some(s => s.id === service.id));
+    setEditingService({ ...service, businessId: business?.id });
+    setShowAddModal(true);
+  }, [businesses]);
+
+  const handleCloseModal = useCallback(() => {
+    setShowAddModal(false);
+    setEditingService(null);
   }, []);
 
   const handleDeleteService = useCallback((serviceId: string) => {
@@ -383,6 +394,14 @@ const ServicesScreen = () => {
           />
         }
         showsVerticalScrollIndicator={false}
+      />
+
+      {/* Add Service Modal */}
+      <AddServiceModal
+        visible={showAddModal}
+        onClose={handleCloseModal}
+        editingService={editingService}
+        businessId={editingService?.businessId}
       />
     </SafeAreaView>
   );
